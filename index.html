@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>2 Months</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+      /* General page setup */
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: #000;
+      }
+
+      /* Styling for the loading overlay */
+      #loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        cursor: pointer;
+        transition: opacity 1.5s ease; /* Smooth fade-out effect */
+      }
+
+      @font-face {
+        font-family: "MyCustomFont1";
+        src: url("Fonts/sucaijishikangkangti Regular.ttf") format("truetype");
+      }
+
+      @font-face {
+        font-family: "MyCustomFont2";
+        src: url("Fonts/French Notez.ttf") format("truetype");
+      }
+
+      .special-font1 {
+        font-family: "MyCustomFont1", sans-serif;
+      }
+
+      .special-font2 {
+        font-family: "MyCustomFont2", sans-serif;
+      }
+
+      #loading-overlay h2 {
+        font-family: "Love Ya Like A Sister", cursive;
+        color: #ffffff;
+        font-size: 5vw;
+        text-shadow: 0 0 15px #e993ca;
+        animation: pulse 2s infinite; /* Add a subtle pulsing effect */
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Hide main content initially */
+      .main-content {
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+
+      /* Common styling for both text elements */
+      .overlay-text {
+        position: fixed;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        color: #c70012;
+        padding: 0 20px;
+        z-index: 100;
+        pointer-events: none;
+      }
+
+      /* Styling for the main title at the top */
+      #title-container {
+        top: 5%;
+        transform: translateY(-50%);
+        font-size: 5vw;
+      }
+
+      /* Styling for the countdown at the bottom */
+      #countdown-container {
+        bottom: 5%;
+        transform: translateY(50%);
+        font-size: 3.5vw;
+        font-family: "Love Ya Like A Sister", cursive;
+        text-shadow: 0 0 10px #ff4d4d;
+      }
+
+      /* 1. Styling for the countdown timer parts */
+      .time-value {
+        color: #ffb8d3; /* A bright pink for the numbers */
+        font-size: 4vw;
+        margin: 0 0.1em;
+      }
+      .time-label {
+        color: #e03c58; /* A deep red for the letters (d, h, m, s) */
+        font-size: 3vw;
+        margin-right: 0.5em;
+      }
+
+      /* Styling for the two canvases */
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      #hearts-canvas {
+        z-index: 1;
+      }
+      #pinkboard-canvas {
+        z-index: 2;
+      }
+      #flying-words-canvas {
+        z-index: 3; /* Make sure flying words are above other canvases */
+        pointer-events: none; /* Allows clicks to pass through to elements below */
+      }
+
+      /* START: Envelope CSS */
+      .envelope-wrapper {
+        position: fixed;
+        top: 100%;
+        left: 81%;
+        transform: translate(-50%, -50%);
+        z-index: 200;
+        cursor: pointer;
+        /* Make it not clickable until main content is visible */
+        pointer-events: auto;
+      }
+
+      .envelope {
+        position: relative;
+        width: 300px;
+        height: 200px;
+        background-color: #f8c7ff; /* Light coral color */
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .envelope::before,
+      .envelope::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-color: transparent;
+      }
+
+      .envelope::before {
+        border-width: 100px 150px;
+        border-left-color: rgba(244, 194, 206, 0.85);
+        border-right-color: rgba(244, 194, 206, 0.85);
+        border-bottom-color: rgba(252, 228, 236, 0.85);
+      }
+
+      .flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background-color: rgba(244, 194, 206, 0.85);
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        transform-origin: top;
+        transition: transform 0.5s ease;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+      }
+
+      .letter {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        right: 5px;
+        bottom: 5px;
+        background: white;
+        border-radius: 5px;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1) inset;
+        transition: transform 0.5s ease 0.3s, z-index 0.5s;
+        z-index: -1; /* Hides the letter behind the envelope */
+        overflow-y: auto;
+      }
+
+      .letter .text {
+        font-family: "Georgia", serif;
+        color: #333;
+        line-height: 1.6;
+      }
+
+      /* Open State Animation */
+      .envelope-wrapper.open .flap {
+        transform: rotateX(180deg);
+      }
+
+      .envelope-wrapper.open .letter {
+        transform: translateY(-120px);
+        z-index: 1;
+      }
+      /* END: Envelope CSS */
+    </style>
+  </head>
+  <body>
+    <div id="loading-overlay">
+      <h2><span class="special-font1">小宝贝</span></h2>
+    </div>
+
+    <div class="main-content">
+      <h1 id="title-container" class="overlay-text">
+        <span class="special-font2">Our 2 Months Anniversary 💖</span>
+      </h1>
+      <h2 id="countdown-container" class="overlay-text"></h2>
+
+      <canvas id="hearts-canvas"></canvas>
+      <canvas id="pinkboard-canvas"></canvas>
+      <canvas id="flying-words-canvas"></canvas>
+      <audio id="background-music" loop>
+        <source src="Song/多遠都要在一起.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+
+      <div class="envelope-wrapper">
+        <div class="envelope">
+          <div class="letter">
+            <div class="text">
+              <strong>Dear 小宝贝,</strong>
+              <pre>
+致我的宝贝嘉纹：
+
+小宝贝呀，转眼间我们已经在一起两个月啦。  
+虽然只是短短的六十天，但因为有妳在，  
+我觉得每一天都变得特别而温暖。  
+
+谢谢妳一直以来对我的包容和理解。  
+臭宝我有时候笨笨的，也会不小心惹妳生气，  
+但宝贝总是耐心地陪着我、原谅我，
+让我感觉自己是世界上最幸运的大臭宝哦。  
+妳的笑容、妳的温柔、妳的小脾气，  
+都让我越来越舍不得妳。  
+
+小宝贝，妳知道吗？  
+两个月不长，却足够让我确定，  
+妳就是我想牵着手一直走下去的人。  
+未来的日子里，我想和妳一起经历更多  
+的纪念日，一起看遍四季变换，  
+一起做很多很多只有
+“大臭宝”和“小宝贝”才会懂的浪漫。  
+
+所以呀，宝贝，请继续
+多多关照妳的大臭宝吧。  
+我会努力变得更好，更加珍惜妳、照顾妳，  
+不让妳受一点委屈。  
+
+永远爱妳的臭宝康佑 💖
+
+
+
+
+超级爱妳哦宝贝!
+
+              </pre>
+            </div>
+          </div>
+          <div class="flap"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function startHeartAnimation() {
+        const heartsCanvas = document.getElementById("hearts-canvas");
+        const ctx = heartsCanvas.getContext("2d");
+        let ww, wh;
+
+        function onResizeHearts() {
+          ww = heartsCanvas.width = window.innerWidth;
+          wh = heartsCanvas.height = window.innerHeight;
+        }
+
+        ctx.strokeStyle = "red";
+        ctx.shadowBlur = 25;
+        ctx.shadowColor = "hsla(0, 100%, 60%,0.5)";
+        ctx.fillStyle = "hsla(0, 100%, 60%, 0.8)";
+
+        const hearts = [];
+        const precision = 100;
+
+        function onMove(e) {
+          let x, y;
+          if (e.type === "touchmove") {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+          } else {
+            x = e.clientX;
+            y = e.clientY;
+          }
+          hearts.push(new Heart(x, y));
+          hearts.push(new Heart(x, y));
+        }
+
+        function Heart(x, y) {
+          this.x = x || Math.random() * ww;
+          this.y = y || Math.random() * wh;
+          this.size = Math.random() * 2 + 1;
+          this.shadowBlur = Math.random() * 10;
+          this.speedX = (Math.random() - 0.5) * 4;
+          this.speedY = (Math.random() - 0.5) * 4;
+          this.speedSize = Math.random() * 0.05 + 0.01;
+          this.vertices = [];
+          for (let i = 0; i < precision; i++) {
+            const step = (i / precision - 0.5) * (Math.PI * 2);
+            const vector = {
+              x: 15 * Math.pow(Math.sin(step), 3),
+              y: -(
+                13 * Math.cos(step) -
+                5 * Math.cos(2 * step) -
+                2 * Math.cos(3 * step) -
+                Math.cos(4 * step)
+              ),
+            };
+            this.vertices.push(vector);
+          }
+        }
+
+        Heart.prototype.draw = function () {
+          this.size -= this.speedSize;
+          this.x += this.speedX;
+          this.y += this.speedY;
+          ctx.save();
+          ctx.translate(this.x, this.y);
+          ctx.scale(this.size, this.size);
+          ctx.beginPath();
+          for (let i = 0; i < this.vertices.length; i++) {
+            const vector = this.vertices[i];
+            ctx.lineTo(vector.x, vector.y);
+          }
+          ctx.globalAlpha = Math.max(0, this.size);
+          ctx.shadowBlur = Math.round((3 - this.size) * 10);
+          ctx.shadowColor = "hsla(0, 100%, 60%,0.5)";
+          ctx.globalCompositeOperation = "screen";
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        function continuousRender() {
+          requestAnimationFrame(continuousRender);
+          if (hearts.length < 300) {
+            hearts.push(new Heart());
+          }
+          ctx.clearRect(0, 0, ww, wh);
+          for (let i = hearts.length - 1; i >= 0; i--) {
+            hearts[i].draw();
+            if (hearts[i].size <= 0) {
+              hearts.splice(i, 1);
+            }
+          }
+        }
+
+        onResizeHearts();
+        window.addEventListener("resize", onResizeHearts);
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("touchmove", onMove);
+        continuousRender();
+
+        // 2. UPDATED: time() function to add styled spans
+        function time() {
+          const countdownEl = document.getElementById("countdown-container");
+          const startDate = new Date("2025-06-27T00:00:00");
+          const now = new Date();
+          const diff = now - startDate;
+
+          const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          const minutes = Math.floor((diff / 1000 / 60) % 60);
+          const seconds = Math.floor((diff / 1000) % 60);
+
+          // Construct the HTML with spans for styling
+          countdownEl.innerHTML = `
+            <span class="time-value">${days}</span><span class="time-label">d</span>
+            <span class="time-value">${hours}</span><span class="time-label">h</span>
+            <span class="time-value">${minutes}</span><span class="time-label">m</span>
+            <span class="time-value">${seconds}</span><span class="time-label">s</span>
+          `;
+        }
+
+        time();
+        setInterval(time, 1000);
+      }
+    </script>
+
+    <script>
+      function startParticleAnimation() {
+        (function () {
+          var b = 0;
+          var c = ["ms", "moz", "webkit", "o"];
+          for (var a = 0; a < c.length && !window.requestAnimationFrame; ++a) {
+            window.requestAnimationFrame =
+              window[c[a] + "RequestAnimationFrame"];
+            window.cancelAnimationFrame =
+              window[c[a] + "CancelAnimationFrame"] ||
+              window[c[a] + "CancelRequestAnimationFrame"];
+          }
+          if (!window.requestAnimationFrame) {
+            window.requestAnimationFrame = function (h, e) {
+              var d = new Date().getTime();
+              var f = Math.max(0, 16 - (d - b));
+              var g = window.setTimeout(function () {
+                h(d + f);
+              }, f);
+              b = d + f;
+              return g;
+            };
+          }
+          if (!window.cancelAnimationFrame) {
+            window.cancelAnimationFrame = function (d) {
+              clearTimeout(d);
+            };
+          }
+        })();
+
+        var settings = {
+          particles: {
+            length: 500,
+            duration: 2,
+            velocity: 100,
+            effect: -0.75,
+            size: 30,
+          },
+        };
+
+        var Point = (function () {
+          function Point(x, y) {
+            this.x = typeof x !== "undefined" ? x : 0;
+            this.y = typeof y !== "undefined" ? y : 0;
+          }
+          Point.prototype.clone = function () {
+            return new Point(this.x, this.y);
+          };
+          Point.prototype.length = function (length) {
+            if (typeof length == "undefined")
+              return Math.sqrt(this.x * this.x + this.y * this.y);
+            this.normalize();
+            this.x *= length;
+            this.y *= length;
+            return this;
+          };
+          Point.prototype.normalize = function () {
+            var length = this.length();
+            this.x /= length;
+            this.y /= length;
+            return this;
+          };
+          return Point;
+        })();
+
+        var Particle = (function () {
+          function Particle() {
+            this.position = new Point();
+            this.velocity = new Point();
+            this.acceleration = new Point();
+            this.age = 0;
+          }
+          Particle.prototype.initialize = function (x, y, dx, dy) {
+            this.position.x = x;
+            this.position.y = y;
+            this.velocity.x = dx;
+            this.velocity.y = dy;
+            this.acceleration.x = dx * settings.particles.effect;
+            this.acceleration.y = dy * settings.particles.effect;
+            this.age = 0;
+          };
+          Particle.prototype.update = function (deltaTime) {
+            this.position.x += this.velocity.x * deltaTime;
+            this.position.y += this.velocity.y * deltaTime;
+            this.velocity.x += this.acceleration.x * deltaTime;
+            this.velocity.y += this.acceleration.y * deltaTime;
+            this.age += deltaTime;
+          };
+          Particle.prototype.draw = function (context, image) {
+            function ease(t) {
+              return --t * t * t + 1;
+            }
+            var size =
+              image.width * ease(this.age / settings.particles.duration);
+            context.globalAlpha = 1 - this.age / settings.particles.duration;
+            context.drawImage(
+              image,
+              this.position.x - size / 2,
+              this.position.y - size / 2,
+              size,
+              size
+            );
+          };
+          return Particle;
+        })();
+
+        var ParticlePool = (function () {
+          var particles,
+            firstActive = 0,
+            firstFree = 0,
+            duration = settings.particles.duration;
+
+          function ParticlePool(length) {
+            particles = new Array(length);
+            for (var i = 0; i < particles.length; i++)
+              particles[i] = new Particle();
+          }
+          ParticlePool.prototype.add = function (x, y, dx, dy) {
+            particles[firstFree].initialize(x, y, dx, dy);
+            firstFree++;
+            if (firstFree == particles.length) firstFree = 0;
+            if (firstActive == firstFree) firstActive++;
+            if (firstActive == particles.length) firstActive = 0;
+          };
+          ParticlePool.prototype.update = function (deltaTime) {
+            var i;
+            if (firstActive < firstFree) {
+              for (i = firstActive; i < firstFree; i++)
+                particles[i].update(deltaTime);
+            }
+            if (firstFree < firstActive) {
+              for (i = firstActive; i < particles.length; i++)
+                particles[i].update(deltaTime);
+              for (i = 0; i < firstFree; i++) particles[i].update(deltaTime);
+            }
+            while (
+              particles[firstActive].age >= duration &&
+              firstActive != firstFree
+            ) {
+              firstActive++;
+              if (firstActive == particles.length) firstActive = 0;
+            }
+          };
+          ParticlePool.prototype.draw = function (context, image) {
+            if (firstActive < firstFree) {
+              for (i = firstActive; i < firstFree; i++)
+                particles[i].draw(context, image);
+            }
+            if (firstFree < firstActive) {
+              for (i = firstActive; i < particles.length; i++)
+                particles[i].draw(context, image);
+              for (i = 0; i < firstFree; i++) particles[i].draw(context, image);
+            }
+          };
+          return ParticlePool;
+        })();
+
+        (function (canvas) {
+          var context = canvas.getContext("2d"),
+            particles = new ParticlePool(settings.particles.length),
+            particleRate =
+              settings.particles.length / settings.particles.duration,
+            time;
+
+          function pointOnHeart(t) {
+            return new Point(
+              160 * Math.pow(Math.sin(t), 3),
+              130 * Math.cos(t) -
+                50 * Math.cos(2 * t) -
+                20 * Math.cos(3 * t) -
+                10 * Math.cos(4 * t) +
+                25
+            );
+          }
+
+          var image = (function () {
+            var canvas = document.createElement("canvas"),
+              context = canvas.getContext("2d");
+            canvas.width = settings.particles.size;
+            canvas.height = settings.particles.size;
+
+            function to(t) {
+              var point = pointOnHeart(t);
+              point.x =
+                settings.particles.size / 2 +
+                (point.x * settings.particles.size) / 350;
+              point.y =
+                settings.particles.size / 2 -
+                (point.y * settings.particles.size) / 350;
+              return point;
+            }
+            context.beginPath();
+            var t = -Math.PI;
+            var point = to(t);
+            context.moveTo(point.x, point.y);
+            while (t < Math.PI) {
+              t += 0.01;
+              point = to(t);
+              context.lineTo(point.x, point.y);
+            }
+            context.closePath();
+            context.fillStyle = "#ea80b0";
+            context.fill();
+            var image = new Image();
+            image.src = canvas.toDataURL();
+            return image;
+          })();
+
+          function render() {
+            requestAnimationFrame(render);
+            var newTime = new Date().getTime() / 1000,
+              deltaTime = newTime - (time || newTime);
+            time = newTime;
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            var amount = particleRate * deltaTime;
+            for (var i = 0; i < amount; i++) {
+              var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+              var dir = pos.clone().length(settings.particles.velocity);
+              particles.add(
+                canvas.width / 2 + pos.x,
+                canvas.height / 2 - pos.y,
+                dir.x,
+                -dir.y
+              );
+            }
+            particles.update(deltaTime);
+            particles.draw(context, image);
+          }
+
+          function onResize() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+          }
+          window.addEventListener("resize", onResize);
+
+          setTimeout(function () {
+            onResize();
+            render();
+          }, 10);
+        })(document.getElementById("pinkboard-canvas"));
+      }
+    </script>
+
+    <script>
+      function startFlyingWordsAnimation() {
+        const wordsCanvas = document.getElementById("flying-words-canvas");
+        const ctx = wordsCanvas.getContext("2d");
+        let ww, wh;
+
+        const flyingWords = [
+          "我爱妳",
+          "爱妳哦宝贝",
+          "抱抱宝贝哦",
+          "拍拍宝贝哦",
+          "小宝贝",
+          "💖",
+          "Love you!",
+          "宝贝嘉纹呀",
+          "宝贝",
+          "小宝贝",
+          "么么哒",
+          "亲亲宝贝",
+          "想妳了",
+          "想抱抱妳",
+          "想亲亲妳",
+          "想拍拍妳",
+          "sayang sayang哦",
+          "mua~",
+          "💋",
+          "💘",
+          "💝",
+          "🌹",
+          "😘",
+          "😍",
+          "🥰",
+          "🫶",
+          "🫶🏻",
+          "💞",
+          "🫰🏻",
+          "🫰🏼",
+          "🫶🏼",
+          "❤️",
+          "🩷",
+          "💛",
+          "💙",
+          "🩵",
+          "💜",
+          "🤍",
+          "❣️",
+          "💕",
+          "💞",
+          "💓",
+          "💗",
+          "💖",
+          "💌",
+          "我是爱妳的臭宝康佑哦",
+          "我是臭宝哦",
+          "muamuamuamuamuamua~",
+          "muamuamua~",
+          "可爱的宝贝呀",
+          "最爱的宝贝呀",
+          "最最最最最爱的宝贝呀",
+          "宝贝嘉纹",
+          "我爱妳哦",
+          "爱妳爱妳爱妳",
+          "超级爱妳哦",
+          "最爱妳了哦",
+          "永远爱妳哦",
+          "永远永远爱妳哦",
+          "超级超级爱妳哦",
+          "宝贝抱抱",
+          "宝贝亲亲",
+          "宝贝拍拍",
+          "宝贝我爱妳",
+          "宝贝我超级爱妳",
+          "宝贝我永远爱妳",
+          "想妳了宝贝",
+          "想抱抱妳宝贝",
+          "想亲亲妳宝贝",
+          "我想妳了",
+          "我好想妳",
+          "૮ ˶ᵔ ᵕ ᵔ˶ ა",
+          "૮ ᵒ ᵕ ᵒ ა",
+          "૮ ᵒ ᵕ ᵒ ა💖",
+          "૮ ˶ᵔ ᵕ ᵔ˶ ა💖",
+          "₍^. .^₎⟆",
+          "꒰꒰・┄┄┄┄・♡・┄┄┄┄・꒱꒱",
+          ">───⇌• :🌷: •⇋───<",
+          "♡⃛ ───────⠀♡⃛",
+          "⳾*⑅*❀⑅*❀⑅*❀⑅*❀⑅*❀⑅*⳾ ",
+          "✦͙͙͙*͙*❥⃝∗⁎.ʚɞ.⁎∗❥⃝**͙✦͙͙͙",
+          "⋆⛧*┈┈┈┈﹤୨ ❤️ ୧﹥ ┈┈*⛧⋆ ",
+          "♡✧˚ ༘ ⋆｡♡˚",
+          "⸜(｡˃ ᵕ ˂ )⸝♡",
+          " ˗ˋˏ ♡ ˎˊ˗",
+          "—̳͟͞͞💗—̳͟͞͞💗—̳͟͞͞💗",
+          "⁠♡",
+          "⁠♡⁠♡⁠♡",
+          "⁠♡⁠♡⁠♡⁠♡⁠♡⁠♡⁠♡⁠♡⁠♡",
+          "˚ʚ♡ɞ˚",
+          "°°❤️⃝🤍°°",
+          "-`♡´-",
+          "ㅤ♡ྀི ",
+          "ᡣ𐭩 ᡣ𐭩 ᡣ𐭩",
+          "𝐈 𝑳♥︎🆅𝔼 𝗬🅞ᑌ",
+          "𓂃˚ ᡣ𐭩˙ᵕ˙ᰔᩚ ˚𓂃",
+          "˚ ༘♡ ⋆｡˚ ❀",
+        ];
+
+        const words = [];
+        const maxWords = 50; // Maximum number of flying words at once
+        const spawnInterval = 520; // Milliseconds between new words
+        let lastSpawnTime = 0;
+
+        function onResizeWords() {
+          ww = wordsCanvas.width = window.innerWidth;
+          wh = wordsCanvas.height = window.innerHeight;
+        }
+
+        class FlyingWord {
+          constructor() {
+            this.text =
+              flyingWords[Math.floor(Math.random() * flyingWords.length)];
+            this.fontSize = Math.random() * 5 + 20; // Font size
+            this.color = `hsl(${Math.random() * 360}, 100%, 75%)`; // Random pastel color
+            this.opacity = 1;
+            this.x = Math.random() * ww;
+            this.y = Math.random() * wh; // Start randomly anywhere
+            this.speed = Math.random() * 1.5 + 1; // Speed
+            this.directionX = Math.random() < 0.5 ? 1 : -1; // Random horizontal direction
+            this.directionY = Math.random() < 0.5 ? 1 : -1; // Random vertical direction
+
+            // Adjust starting position to be off-screen
+            const edge = Math.floor(Math.random() * 4); // 0: top, 1: right, 2: bottom, 3: left
+            switch (edge) {
+              case 0: // Top
+                this.x = Math.random() * ww;
+                this.y = -this.fontSize;
+                this.directionY = 1;
+                break;
+              case 1: // Right
+                this.x = ww + this.fontSize;
+                this.y = Math.random() * wh;
+                this.directionX = -1;
+                break;
+              case 2: // Bottom
+                this.x = Math.random() * ww;
+                this.y = wh + this.fontSize;
+                this.directionY = -1;
+                break;
+              case 3: // Left
+                this.x = -this.fontSize;
+                this.y = Math.random() * wh;
+                this.directionX = 1;
+                break;
+            }
+
+            // Randomize angle
+            const angle = Math.random() * Math.PI * 2; // Full circle
+            this.velocityX = Math.cos(angle) * this.speed * 2;
+            this.velocityY = Math.sin(angle) * this.speed * 2;
+          }
+
+          update() {
+            this.x += this.velocityX;
+            this.y += this.velocityY;
+            this.opacity -= 0.005; // Fade out over time
+          }
+
+          draw() {
+            ctx.save();
+            ctx.font = `${this.fontSize}px 'MyCustomFont1', cursive`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`; // White with varying opacity
+            ctx.shadowColor = this.color;
+            ctx.shadowBlur = 10;
+            ctx.fillText(this.text, this.x, this.y);
+            ctx.restore();
+          }
+
+          isOffScreen() {
+            return (
+              this.x < -100 ||
+              this.x > ww + 100 ||
+              this.y < -100 ||
+              this.y > wh + 100 ||
+              this.opacity <= 0
+            );
+          }
+        }
+
+        function animateWords(currentTime) {
+          requestAnimationFrame(animateWords);
+
+          ctx.clearRect(0, 0, ww, wh);
+
+          if (
+            words.length < maxWords &&
+            currentTime - lastSpawnTime > spawnInterval
+          ) {
+            words.push(new FlyingWord());
+            lastSpawnTime = currentTime;
+          }
+
+          for (let i = words.length - 1; i >= 0; i--) {
+            words[i].update();
+            words[i].draw();
+
+            if (words[i].isOffScreen()) {
+              words.splice(i, 1);
+            }
+          }
+        }
+
+        onResizeWords();
+        window.addEventListener("resize", onResizeWords);
+        requestAnimationFrame(animateWords);
+      }
+    </script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", (event) => {
+        const loadingOverlay = document.getElementById("loading-overlay");
+        const mainContent = document.querySelector(".main-content");
+        const music = document.getElementById("background-music");
+
+        loadingOverlay.addEventListener(
+          "click",
+          () => {
+            // Fade out the overlay
+            loadingOverlay.style.opacity = "0";
+
+            // Play music
+            music.play();
+
+            // Show the main content
+            mainContent.style.visibility = "visible";
+            mainContent.style.opacity = "1";
+
+            // Start all animations
+            startHeartAnimation();
+            startParticleAnimation();
+            startFlyingWordsAnimation(); // Start the new flying words animation
+
+            // Remove the overlay from the DOM after it fades out
+            setTimeout(() => {
+              loadingOverlay.style.display = "none";
+            }, 1500);
+          },
+          { once: true }
+        ); // The event listener will only run once
+      });
+    </script>
+  </body>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // This needs to be inside the DOMContentLoaded to ensure the element exists
+      const envelopeWrapper = document.querySelector(".envelope-wrapper");
+
+      if (envelopeWrapper) {
+        envelopeWrapper.addEventListener("click", () => {
+          envelopeWrapper.classList.toggle("open");
+        });
+      }
+    });
+    document.getElementById("background-music").volume = 0.1; // 10% volume
+  </script>
+</html>
